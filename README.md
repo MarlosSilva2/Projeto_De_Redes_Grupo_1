@@ -226,3 +226,25 @@ administrador@g1-pc1-vm1:~$
 * Usuários: Contas da equipa (yury, marlos, victor, nicolas) criadas.
 * DNS Local: Arquivo /etc/hosts propagado com os 4 nós.
 * Conectividade: Ping e SSH validados em rede local resolvendo nomes corretamente.
+
+
+PRINTS EM PRATICA:
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-35-48" src="https://github.com/user-attachments/assets/11a1140f-a7bf-4590-84d2-3a3dce116ced" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-35-14" src="https://github.com/user-attachments/assets/f6c0fb1c-17db-4fa3-ba45-80090944f4aa" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-28-43" src="https://github.com/user-attachments/assets/6def11e0-df85-4d6a-8e13-bf18eed4c970" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-28-17" src="https://github.com/user-attachments/assets/8ac58d8e-14c6-4e93-b32c-adf0196061bf" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-27-54" src="https://github.com/user-attachments/assets/2e31c888-4705-4197-922c-b100b453872f" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-21-31" src="https://github.com/user-attachments/assets/a1cda580-5401-4541-9b76-9c6a0288ba7d" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-21-13" src="https://github.com/user-attachments/assets/4cb6b133-cdc8-4b43-b3bd-fba646b24bbc" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-14-12" src="https://github.com/user-attachments/assets/5b46f1a6-8456-4721-98b2-de3eae697925" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-13-23" src="https://github.com/user-attachments/assets/9aa5ac7c-8549-4976-ab30-ddf22962d371" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-03-11" src="https://github.com/user-attachments/assets/ece0e037-19dd-427a-bae9-9c7003d28ae1" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-01-57" src="https://github.com/user-attachments/assets/cec24daf-9709-4bab-b486-8edfdd8db57c" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-38-28" src="https://github.com/user-attachments/assets/18730ded-70b3-45b4-ae65-fd516e00bdf8" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-37-28" src="https://github.com/user-attachments/assets/759b1fb3-cfdb-4a12-999b-2c8be04155f3" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-36-27" src="https://github.com/user-attachments/assets/7e4ec5ff-2a1d-49cb-ac8f-6a893b5a928d" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-17-28" src="https://github.com/user-attachments/assets/091c8bab-7966-4647-8484-145ea674b61a" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-15-16" src="https://github.com/user-attachments/assets/0e00e289-7658-4e31-a6ea-8254377374bb" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-12-03" src="https://github.com/user-attachments/assets/c3237d3f-6a98-4a92-893a-17f370c3cfd2" />
+<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-46-33" src="https://github.com/user-attachments/assets/63d5282f-51ec-48db-84ff-b5d550ad6d80" />
+
