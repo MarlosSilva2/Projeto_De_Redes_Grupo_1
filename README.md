@@ -1,58 +1,56 @@
-# Relatório de Implementação - Projeto de Redes (Etapa 1)
+# Relatório de Implementação — Projeto de Redes (Etapa 1)
 
-Este documento descreve o passo-a-passo para implementar um ambiente de rede virtualizado com 4 máquinas virtuais Ubuntu Server para a disciplina de Fundamentos de Redes de Computadores. O projeto consiste em criar uma infraestrutura de rede com configuração estática de IPs, hostnames, usuários e testes de conectividade entre os servidores.
+Este documento descreve o passo a passo para implementar um ambiente de rede virtualizado para a disciplina de Fundamentos de Redes de Computadores. O projeto consiste em criar uma infraestrutura com **8 máquinas virtuais Ubuntu Server** (4 "PCs", cada um hospedando 2 VMs), com configuração estática de IPs, hostnames, usuários, mapeamento de nomes local e testes de conectividade entre todos os servidores.
+
+> **Nota de revisão:** a versão anterior deste relatório descrevia apenas 4 VMs. O ambiente real (confirmado pelas capturas de tela do laboratório) usa 8 VMs, na sub-rede `192.168.26.0/28`. Esta versão foi corrigida para refletir exatamente o que precisa ser replicado.
+
+---
 
 ## Objetivos do Projeto
-* Criar 4 máquinas virtuais Ubuntu Server - Estabelecer um ambiente completo e funcional.
-* Configurar rede estática - Atribuir IPs fixos em uma sub-rede /28.
-* Definir hostnames e domínios - Implementar nomenclatura padronizada (FQDN).
-* Adicionar usuários - Criar contas para cada integrante do grupo.
-* Configurar mapeamento de nomes - Adicionar entradas em /etc/hosts para resolução de nomes local.
-* Testar conectividade - Validar ping e SSH entre todos os servidores.
+
+1. Criar 8 máquinas virtuais Ubuntu Server (4 PCs × 2 VMs) — ambiente completo e funcional.
+2. Configurar rede estática — atribuir IPs fixos em uma sub-rede `/28`.
+3. Definir hostnames e domínios — implementar nomenclatura padronizada (FQDN).
+4. Adicionar usuários — criar contas para cada integrante do grupo em todas as VMs.
+5. Configurar mapeamento de nomes — adicionar entradas em `/etc/hosts` para resolução de nomes local.
+6. Testar conectividade — validar ping e SSH entre os servidores.
+7. Validar tudo de forma padronizada — usar um script (`validar.sh`) para conferir hostname, IP, usuários e `/etc/hosts` em cada VM com um único comando.
 
 ---
 
 ## 1. Informações de Rede
 
-Explicação: Esta seção define os parâmetros da sub-rede utilizada para o Grupo 1. A máscara /28 permite 16 endereços IP, sendo 14 utilizáveis (2 reservados para rede e broadcast).
+A máscara `/28` permite 16 endereços IP, sendo 14 utilizáveis (2 reservados para rede e broadcast).
 
-* Domínio: grupo1.bsi-26-1.maceio.lab
-* Estrutura: <grupoX>.<turma>.<campus>.lab
-* Significado: Identifica unicamente a sub-rede do grupo 1 da turma bsi-26-1 no câmpus de Maceió.
-* Propósito: Facilitar a identificação e resolução de nomes na rede local.
-* Máscara de Rede: /28 (255.255.255.240)
+- **Domínio:** `grupo1.bsi-26-1.maceio.lab`
+- **Máscara de rede:** `/28` (255.255.255.240)
+- **Faixa de IPs:** `192.168.26.0` – `192.168.26.15`
+  - `192.168.26.0`: endereço de rede — não atribuir a máquinas.
+  - `192.168.26.1` a `192.168.26.14`: endereços de host (utilizáveis).
+  - `192.168.26.15`: endereço de broadcast — não atribuir a máquinas.
 
-Faixa de IPs: 192.168.26.0 - 192.168.26.15
-* 192.168.26.0: Endereço da rede (network address) - não atribuir a máquinas.
-* 192.168.26.1 a 192.168.26.14: Endereços de hosts (utilizáveis para servidores).
-* 192.168.26.15: Endereço de broadcast - não atribuir a máquinas.
+### Tabela de Servidores (8 VMs)
 
-### Tabela de Servidores
+| Hostname      | FQDN                                              | IP            | Propósito              |
+|---------------|----------------------------------------------------|---------------|-------------------------|
+| g1-pc1-vm1    | g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab              | 192.168.26.1  | Servidor 1 — PC1        |
+| g1-pc1-vm2    | g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab              | 192.168.26.2  | Servidor 2 — PC1        |
+| g1-pc2-vm1    | g1-pc2-vm1.grupo1.bsi-26-1.maceio.lab              | 192.168.26.3  | Servidor 3 — PC2        |
+| g1-pc2-vm2    | g1-pc2-vm2.grupo1.bsi-26-1.maceio.lab              | 192.168.26.4  | Servidor 4 — PC2        |
+| g1-pc3-vm1    | g1-pc3-vm1.grupo1.bsi-26-1.maceio.lab              | 192.168.26.5  | Servidor 5 — PC3        |
+| g1-pc3-vm2    | g1-pc3-vm2.grupo1.bsi-26-1.maceio.lab              | 192.168.26.6  | Servidor 6 — PC3        |
+| g1-pc4-vm1    | g1-pc4-vm1.grupo1.bsi-26-1.maceio.lab              | 192.168.26.7  | Servidor 7 — PC4        |
+| g1-pc4-vm2    | g1-pc4-vm2.grupo1.bsi-26-1.maceio.lab              | 192.168.26.8  | Servidor 8 — PC4        |
 
-| Hostname | FQDN | IP | Propósito |
-| :--- | :--- | :--- | :--- |
-| g1-pc1-vm1 | g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab | 192.168.26.1 | Servidor 1 do Grupo 1 |
-| g1-pc1-vm2 | g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab | 192.168.26.2 | Servidor 2 do Grupo 1 |
-| g1-pc2-vm1 | g1-pc2-vm1.grupo1.bsi-26-1.maceio.lab | 192.168.26.3 | Servidor 3 do Grupo 1 |
-| g1-pc2-vm2 | g1-pc2-vm2.grupo1.bsi-26-1.maceio.lab | 192.168.26.4 | Servidor 4 do Grupo 1 |
+> ⚠️ **Ponto de atenção para a replicação:** nas capturas de tela, a VM `g1-pc1-vm2` aparece configurada com IP `192.168.26.3` (em vez de `.2`), o que colide com o IP planejado para `g1-pc2-vm1`. Ao replicar, confirme o IP de cada VM com `ip addr` **antes** de seguir para os testes de ping/SSH, para não repetir esse conflito. Em uma das VMs (`g1-pc3-vm2`) o `hostnamectl` também mostrou o domínio com um typo (`bsi-26-01` em vez de `bsi-26-1`) — revise o comando de hostname antes de aplicá-lo.
 
 ---
 
 ## 2. Adição de Usuários
 
-Explicação e Propósito:
-Nesta etapa, criamos os usuários em cada máquina virtual. Eles são necessários para autenticação, isolamento de acesso e testes de SSH.
+Usuários criados em **todas as 8 VMs**: `administrador` (já existente, usuário de instalação), `yury`, `marlos`, `victor`, `nicolas`.
 
-Usuários criados:
-* administrador
-* yury
-* marlos
-* victor
-* nicolas
-
-### Como Executar
-Comandos executados para criar os usuários com diretório home (-m), shell padrão (-s /bin/bash) e definição de senha:
-
+```bash
 sudo useradd -m -s /bin/bash yury
 sudo useradd -m -s /bin/bash marlos
 sudo useradd -m -s /bin/bash victor
@@ -62,189 +60,208 @@ echo "yury:senha123" | sudo chpasswd
 echo "marlos:senha123" | sudo chpasswd
 echo "victor:senha123" | sudo chpasswd
 echo "nicolas:senha123" | sudo chpasswd
+```
 
-Verificação:
-cat /etc/passwd | grep -E "yury|marlos|victor|nicolas|administrador"
+**Verificação:**
+```bash
+cat /etc/passwd | tail -n 5
+```
 
 ---
 
 ## 3. Configuração de Hostname
 
-Explicação e Propósito:
-Configuramos o FQDN (Fully Qualified Domain Name) utilizando o hostnamectl. Isso facilita a administração e é usado em protocolos de rede.
+FQDN configurado via `hostnamectl` em cada VM (substitua pelo nome correspondente em cada uma das 8 máquinas):
 
-### Comandos Executados
-
-g1-pc1-vm1:
+```bash
 sudo hostnamectl set-hostname g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab
-
-g1-pc1-vm2:
 sudo hostnamectl set-hostname g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab
-
-g1-pc2-vm1:
 sudo hostnamectl set-hostname g1-pc2-vm1.grupo1.bsi-26-1.maceio.lab
-
-g1-pc2-vm2:
 sudo hostnamectl set-hostname g1-pc2-vm2.grupo1.bsi-26-1.maceio.lab
+sudo hostnamectl set-hostname g1-pc3-vm1.grupo1.bsi-26-1.maceio.lab
+sudo hostnamectl set-hostname g1-pc3-vm2.grupo1.bsi-26-1.maceio.lab
+sudo hostnamectl set-hostname g1-pc4-vm1.grupo1.bsi-26-1.maceio.lab
+sudo hostnamectl set-hostname g1-pc4-vm2.grupo1.bsi-26-1.maceio.lab
+```
 
-Verificação:
+**Verificação:** `hostnamectl status` (atenção à grafia exata de `bsi-26-1`).
+
+---
+
+## 4. Configuração de Rede — Netplan
+
+Arquivo editado em cada VM: `/etc/netplan/00-installer-config.yaml`. Estrutura (trocar o IP final conforme a VM, usando a tabela da Seção 1):
+
+```yaml
+network:
+  version: 2
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.26.X/28
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
+        search: [grupo1.bsi-26-1.maceio.lab]
+```
+
+Aplicar com:
+```bash
+sudo netplan apply
+```
+
+**Verificação:** `ip addr` — confira a interface `enp0s3` e o IP atribuído antes de seguir para os testes.
+
+---
+
+## 5. Configuração de `/etc/hosts`
+
+Mapeamento adicionado ao final do `/etc/hosts` em **todas as 8 VMs** (idêntico em todas, para resolução local consistente):
+
+```
+192.168.26.1 g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab g1-pc1-vm1
+192.168.26.2 g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab g1-pc1-vm2
+192.168.26.3 g1-pc2-vm1.grupo1.bsi-26-1.maceio.lab g1-pc2-vm1
+192.168.26.4 g1-pc2-vm2.grupo1.bsi-26-1.maceio.lab g1-pc2-vm2
+192.168.26.5 g1-pc3-vm1.grupo1.bsi-26-1.maceio.lab g1-pc3-vm1
+192.168.26.6 g1-pc3-vm2.grupo1.bsi-26-1.maceio.lab g1-pc3-vm2
+192.168.26.7 g1-pc4-vm1.grupo1.bsi-26-1.maceio.lab g1-pc4-vm1
+192.168.26.8 g1-pc4-vm2.grupo1.bsi-26-1.maceio.lab g1-pc4-vm2
+```
+
+---
+
+## 6. Script de Validação (`validar.sh`)
+
+Para conferir rapidamente hostname, IP, usuários e `/etc/hosts` em uma única execução, foi criado o script abaixo (também disponível como arquivo separado `validar.sh`). Ele equivale ao comando único usado em uma das VMs:
+
+```bash
+echo "=== HOSTNAME ===" && hostname && hostnamectl status \
+&& echo "=== REDE ===" && ip addr \
+&& echo "=== USUARIOS ===" && cat /etc/passwd | tail -n 5 \
+&& echo "=== /etc/hosts ===" && grep "grupo1" /etc/hosts
+```
+
+Conteúdo do `validar.sh`:
+```bash
+#!/bin/bash
+echo "=== HOSTNAME ==="
+hostname
 hostnamectl status
 
----
+echo "=== REDE ==="
+ip addr
 
-## 4. Configuração de Rede - Netplan
+echo "=== USUARIOS ==="
+cat /etc/passwd | tail -n 5
 
-Explicação e Propósito:
-Utilizamos o Netplan para gerenciar as interfaces de rede no Ubuntu. Fixamos os IPs, desativamos o DHCP e configuramos o DNS.
+echo "=== /etc/hosts ==="
+grep "grupo1" /etc/hosts
+```
 
-### Configuração de Cada Servidor
-Arquivo editado: /etc/netplan/00-installer-config.yaml
-
-g1-pc1-vm1:
-network:
-  version: 2
-  ethernets:
-    enp0s3:
-      dhcp4: false
-      addresses:
-        - 192.168.26.1/28
-      nameservers:
-        addresses: [8.8.8.8, 8.8.4.4]
-        search: [grupo1.bsi-26-1.maceio.lab]
-
-g1-pc1-vm2:
-network:
-  version: 2
-  ethernets:
-    enp0s3:
-      dhcp4: false
-      addresses:
-        - 192.168.26.2/28
-      nameservers:
-        addresses: [8.8.8.8, 8.8.4.4]
-        search: [grupo1.bsi-26-1.maceio.lab]
-
-g1-pc2-vm1:
-network:
-  version: 2
-  ethernets:
-    enp0s3:
-      dhcp4: false
-      addresses:
-        - 192.168.26.3/28
-      nameservers:
-        addresses: [8.8.8.8, 8.8.4.4]
-        search: [grupo1.bsi-26-1.maceio.lab]
-
-g1-pc2-vm2:
-network:
-  version: 2
-  ethernets:
-    enp0s3:
-      dhcp4: false
-      addresses:
-        - 192.168.26.4/28
-      nameservers:
-        addresses: [8.8.8.8, 8.8.4.4]
-        search: [grupo1.bsi-26-1.maceio.lab]
-
-Aplicação:
-sudo netplan apply
+Executar em cada VM com:
+```bash
+bash validar.sh
+```
 
 ---
 
-## 5. Configuração de /etc/hosts
+## 7. Testes de Conectividade — Capturas de Tela Comentadas
 
-Explicação e Propósito:
-O arquivo /etc/hosts é um mapeamento estático local de nomes para endereços IP.
+Todas as capturas abaixo foram recortadas para mostrar apenas a parte relevante do terminal (sem a moldura da janela do VirtualBox). Os testes têm `g1-pc1-vm1` (192.168.26.1) como destino fixo, pois é o servidor de referência do grupo.
 
-Adicionado ao final do arquivo sudo nano /etc/hosts em TODOS os servidores:
+### 7.1 PC3-VM2 (192.168.26.6)
 
-# Mapeamento do Grupo 1
-192.168.26.1  g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab        g1-pc1-vm1
-192.168.26.2  g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab        g1-pc1-vm2
-192.168.26.3  g1-pc2-vm1.grupo1.bsi-26-1.maceio.lab        g1-pc2-vm1
-192.168.26.4  g1-pc2-vm2.grupo1.bsi-26-1.maceio.lab        g1-pc2-vm2
+**Ping de g1-pc3-vm2 para g1-pc1-vm1:** 4 pacotes enviados, 0% de perda, RTT entre 0,396 ms e 1,55 ms — conectividade IP confirmada.
+
+<img width="848" height="616" alt="01_ping_pc3vm2-para-pc1vm1" src="https://github.com/user-attachments/assets/1c9c69c1-0aac-4a73-881a-87ed6360ffa0" />
+
+
+**Saída do `validar.sh` em g1-pc3-vm2:** confirma IP `192.168.26.6/28`, os 5 usuários esperados (yury, marlos, victor, nicolas, administrador) e os 8 registros do `/etc/hosts`. Único ponto de atenção: o campo "Static hostname" aparece como `bsi-26-01` (com um zero extra) em vez de `bsi-26-1` — corrigir ao replicar.
+
+<img width="872" height="650" alt="02_validar_pc3vm2" src="https://github.com/user-attachments/assets/cc125dd1-68ca-4beb-a085-5344431d2ccb" />
+
+
+### 7.2 PC3-VM1 (192.168.26.5)
+
+**SSH de g1-pc3-vm1 para g1-pc1-vm1:** login bem-sucedido como `administrador`, confirmando autenticação por senha e acesso remoto funcional entre as duas VMs.
+
+<img width="842" height="526" alt="03_ssh_pc3vm1-para-pc1vm1" src="https://github.com/user-attachments/assets/989fdff9-609c-4853-ac62-1420bc44fced" />
+
+
+**Ping de g1-pc3-vm1 para g1-pc1-vm1:** 4/4 pacotes recebidos, 0% de perda, RTT médio ~0,6 ms.
+
+<img width="832" height="582" alt="04_ping_pc3vm1-para-pc1vm1" src="https://github.com/user-attachments/assets/89e92364-ae49-4bd5-bb88-aeae6246b0fd" />
+
+**Saída do `validar.sh` em g1-pc3-vm1:** confirma IP `192.168.26.5/28`, usuários e `/etc/hosts` completos com os 8 nós.
+
+<img width="833" height="664" alt="05_validar_pc3vm1" src="https://github.com/user-attachments/assets/f1e8fa6c-7d55-47c1-936a-e8ca079cb740" />
+
+
+### 7.3 PC2-VM2 (192.168.26.4)
+
+**SSH de g1-pc2-vm2 para g1-pc1-vm1:** login bem-sucedido, confirmando resolução de nome via `/etc/hosts` e autenticação SSH.
+
+<img width="840" height="646" alt="06_ssh_pc2vm2-para-pc1vm1" src="https://github.com/user-attachments/assets/e20bc75d-bcc3-41dd-904e-a5d564621905" />
+
+
+**Ping de g1-pc2-vm2 para g1-pc1-vm1:** 4/4 pacotes recebidos, 0% de perda.
+
+<img width="778" height="538" alt="07_ping_pc2vm2-para-pc1vm1" src="https://github.com/user-attachments/assets/8c2fa903-e3b0-4445-ac87-311074e2349e" />
+
+
+**Saída do `validar.sh` em g1-pc2-vm2:** confirma IP `192.168.26.4/28`, usuários e `/etc/hosts`.
+
+<img width="888" height="649" alt="08_validar_pc2vm2" src="https://github.com/user-attachments/assets/5e06afcb-c6c7-49b3-94c6-97aba0f89ec9" />
+
+
+### 7.4 PC2-VM1 (192.168.26.3)
+
+**Ping de g1-pc2-vm1 para g1-pc1-vm1:** 4/4 pacotes recebidos, 0% de perda, RTT entre 0,535 ms e 0,962 ms.
+
+<img width="857" height="556" alt="09_ping_pc2vm1-para-pc1vm1" src="https://github.com/user-attachments/assets/a48e1738-bb65-4b4c-9792-1a4d1f300ce6" />
+
+
+**Saída do `validar.sh` em g1-pc2-vm1:** confirma IP `192.168.26.3/28` e a lista de usuários/`/etc/hosts`.
+
+<img width="877" height="616" alt="10_validar_pc2vm1" src="https://github.com/user-attachments/assets/2a096403-705a-4778-8cbd-135634ac8253" />
+
+
+### 7.5 PC1-VM2
+
+**Primeira conexão SSH de g1-pc1-vm2 para g1-pc1-vm1:** mostra a aceitação da chave ED25519 (`yes` na pergunta de autenticidade) — etapa normal apenas na primeira conexão entre duas máquinas — seguida de login bem-sucedido.
+
+<img width="824" height="619" alt="11_ssh_pc1vm2-para-pc1vm1" src="https://github.com/user-attachments/assets/35cb97be-e7b1-4ac9-b3c9-2faaeb0f5886" />
+
+**Saída do `validar.sh` em g1-pc1-vm2:** aqui aparece a inconsistência mencionada na Seção 1 — o IP mostrado é `192.168.26.3/28`, igual ao planejado para `g1-pc2-vm1`, em vez de `192.168.26.2`. Ao replicar, ajuste o netplan dessa VM para `192.168.26.2/28`.
+
+<img width="813" height="648" alt="12_validar_pc1vm2" src="https://github.com/user-attachments/assets/abd2bb61-3dfd-4a8c-b9e3-3919248f59f1" />
+
+
+### 7.6 PC1-VM1 — verificação local (192.168.26.1)
+
+**Comando único de validação executado localmente em g1-pc1-vm1** (equivalente ao `validar.sh`, rodado em linha): confirma IP `192.168.26.1/28`, hostname correto (`bsi-26-1`, sem o typo visto em outra VM), os 5 usuários e os 8 registros completos do `/etc/hosts` — esta é a VM de referência usada como destino em todos os testes de ping e SSH anteriores.
+
+<img width="826" height="605" alt="13_validar_pc1vm1_local" src="https://github.com/user-attachments/assets/b2fea765-1166-4741-9001-578defeeb08b" />
+
 
 ---
 
-## 6. Testes de Conectividade
+## 8. Resumo de Conclusão
 
-A fase de testes valida se a configuração foi executada corretamente. Os registros abaixo são as saídas reais do nosso laboratório.
+- **Netplan:** IPs estáticos configurados nas 8 VMs (com 1 ajuste pendente em `g1-pc1-vm2`, ver Seção 1).
+- **Hostname:** FQDNs aplicados via `hostnamectl` (com 1 typo pendente em `g1-pc3-vm2`, ver Seção 1).
+- **Usuários:** contas da equipe (`yury`, `marlos`, `victor`, `nicolas`) criadas e confirmadas em todas as VMs testadas.
+- **DNS local:** `/etc/hosts` propagado de forma idêntica nas 8 VMs, com os 8 nós.
+- **Conectividade:** ping e SSH validados entre `g1-pc1-vm1` e as demais VMs (`pc1-vm2`, `pc2-vm1`, `pc2-vm2`, `pc3-vm1`, `pc3-vm2`), resolvendo nomes corretamente via `/etc/hosts`.
+- **Validação padronizada:** script `validar.sh` permite confirmar hostname, rede, usuários e `/etc/hosts` em qualquer VM com um único comando, facilitando a replicação e auditoria do ambiente.
 
-### 6.1 Testes de Ping
+### Checklist para replicação no ambiente do professor
 
-De g1-pc1-vm1 para g1-pc1-vm2:
-administrador@g1-pc1-vm1:~$ ping -c 4 g1-pc1-vm2
-PING g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab (192.168.26.2) 56(84) bytes of data.
-64 bytes from g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab (192.168.26.2): icmp_seq=1 ttl=64 time=2.65 ms
-64 bytes from g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab (192.168.26.2): icmp_seq=2 ttl=64 time=0.548 ms
-64 bytes from g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab (192.168.26.2): icmp_seq=3 ttl=64 time=0.470 ms
-64 bytes from g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab (192.168.26.2): icmp_seq=4 ttl=64 time=0.822 ms
-
---- g1-pc1-vm2.grupo1.bsi-26-1.maceio.lab ping statistics ---
-4 packets transmitted, 4 received, 0% packet loss, time 3083ms
-rtt min/avg/max/mdev = 0.470/1.123/2.653/0.892 ms
-
-De g1-pc2-vm1 para g1-pc1-vm1:
-administrador@g1-pc2-vm1:~$ ping -c 4 g1-pc1-vm1
-PING g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab (192.168.26.1) 56(84) bytes of data.
-64 bytes from g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab (192.168.26.1): icmp_seq=1 ttl=64 time=0.535 ms
-64 bytes from g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab (192.168.26.1): icmp_seq=2 ttl=64 time=0.858 ms
-64 bytes from g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab (192.168.26.1): icmp_seq=3 ttl=64 time=0.962 ms
-64 bytes from g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab (192.168.26.1): icmp_seq=4 ttl=64 time=0.594 ms
-
---- g1-pc1-vm1.grupo1.bsi-26-1.maceio.lab ping statistics ---
-4 packets transmitted, 4 received, 0% packet loss, time 3018ms
-rtt min/avg/max/mdev = 0.535/0.737/0.962/0.177 ms
-
-
-### 6.2 Testes de SSH
-
-De g1-pc1-vm1 acessando g1-pc1-vm2:
-administrador@g1-pc1-vm1:~$ ssh administrador@g1-pc1-vm2
-administrador@g1-pc1-vm2's password:
-Welcome to Ubuntu 26.04 LTS (GNU/Linux 7.0.0-14-generic x86_64)
-
-Last login: Mon Jun  8 23:17:19 2026 from 192.168.26.1
-administrador@g1-pc1-vm2:~$ 
-
-De g1-pc1-vm2 acessando g1-pc1-vm1:
-administrador@g1-pc1-vm2:~$ ssh administrador@g1-pc1-vm1
-administrador@g1-pc1-vm1's password:
-Welcome to Ubuntu 26.04 LTS (GNU/Linux 7.0.0-14-generic x86_64)
-
-Last login: Mon Jun  8 23:16:23 2026
-administrador@g1-pc1-vm1:~$
-
----
-
-## 7. Resumo de Conclusão
-
-* Netplan: IPs estáticos configurados e aplicados com sucesso.
-* Hostname: FQDNs devidamente alterados via hostnamectl.
-* Usuários: Contas da equipa (yury, marlos, victor, nicolas) criadas.
-* DNS Local: Arquivo /etc/hosts propagado com os 4 nós.
-* Conectividade: Ping e SSH validados em rede local resolvendo nomes corretamente.
-
-
-PRINTS EM PRATICA:
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-35-48" src="https://github.com/user-attachments/assets/11a1140f-a7bf-4590-84d2-3a3dce116ced" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-35-14" src="https://github.com/user-attachments/assets/f6c0fb1c-17db-4fa3-ba45-80090944f4aa" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-28-43" src="https://github.com/user-attachments/assets/6def11e0-df85-4d6a-8e13-bf18eed4c970" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-28-17" src="https://github.com/user-attachments/assets/8ac58d8e-14c6-4e93-b32c-adf0196061bf" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-27-54" src="https://github.com/user-attachments/assets/2e31c888-4705-4197-922c-b100b453872f" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-21-31" src="https://github.com/user-attachments/assets/a1cda580-5401-4541-9b76-9c6a0288ba7d" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-21-13" src="https://github.com/user-attachments/assets/4cb6b133-cdc8-4b43-b3bd-fba646b24bbc" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-14-12" src="https://github.com/user-attachments/assets/5b46f1a6-8456-4721-98b2-de3eae697925" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-13-23" src="https://github.com/user-attachments/assets/9aa5ac7c-8549-4976-ab30-ddf22962d371" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-03-11" src="https://github.com/user-attachments/assets/ece0e037-19dd-427a-bae9-9c7003d28ae1" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-01-57" src="https://github.com/user-attachments/assets/cec24daf-9709-4bab-b486-8edfdd8db57c" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-38-28" src="https://github.com/user-attachments/assets/18730ded-70b3-45b4-ae65-fd516e00bdf8" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-37-28" src="https://github.com/user-attachments/assets/759b1fb3-cfdb-4a12-999b-2c8be04155f3" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-36-27" src="https://github.com/user-attachments/assets/7e4ec5ff-2a1d-49cb-ac8f-6a893b5a928d" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-17-28" src="https://github.com/user-attachments/assets/091c8bab-7966-4647-8484-145ea674b61a" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-15-16" src="https://github.com/user-attachments/assets/0e00e289-7658-4e31-a6ea-8254377374bb" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 20-12-03" src="https://github.com/user-attachments/assets/c3237d3f-6a98-4a92-893a-17f370c3cfd2" />
-<img width="1000" height="1088" alt="Captura de tela de 2026-06-08 21-46-33" src="https://github.com/user-attachments/assets/63d5282f-51ec-48db-84ff-b5d550ad6d80" />
-
+1. Criar as 8 VMs (ou ajustar a quantidade, mantendo a lógica de nomes `g1-pcN-vmM`).
+2. Aplicar o netplan de cada VM com o IP **correto** da tabela da Seção 1.
+3. Definir o hostname de cada VM com `hostnamectl`, atento à grafia `bsi-26-1`.
+4. Criar os usuários (Seção 2) em todas as VMs.
+5. Copiar o mesmo bloco de `/etc/hosts` (Seção 5) para todas as VMs.
+6. Rodar `bash validar.sh` em cada VM e comparar a saída com as capturas da Seção 7.
+7. Testar `ping` e `ssh` entre pares de VMs para confirmar a malha de conectividade.
